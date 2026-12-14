@@ -88,6 +88,18 @@ export const MANDATORY_PROFILE_FIELDS: MissingField[] = [
   },
 ];
 
+function isStoredMediaValue(val: unknown): boolean {
+  if (typeof val !== "string") return false;
+  const trimmed = val.trim();
+  return (
+    trimmed.length > 0 &&
+    (trimmed.startsWith("http") ||
+      trimmed.startsWith("data:") ||
+      trimmed.startsWith("/") ||
+      trimmed.startsWith("storage://"))
+  );
+}
+
 export function checkProfileCompleteness(profile: Record<string, any> | null | undefined): ProfileCompletenessResult {
   if (!profile) {
     return {
@@ -121,11 +133,9 @@ export function checkProfileCompleteness(profile: Record<string, any> | null | u
       const val = profile.date_of_birth;
       hasValue = typeof val === "string" && val.trim().length >= 4;
     } else if (field.key === "cnic_picture_url") {
-      const val = profile.cnic_picture_url;
-      hasValue = typeof val === "string" && val.trim().length > 0 && (val.startsWith("http") || val.startsWith("data:") || val.startsWith("/"));
+      hasValue = isStoredMediaValue(profile.cnic_picture_url);
     } else if (field.key === "instagram_screenshot_url") {
-      const val = profile.instagram_screenshot_url || profile.social_link || profile.instagram_screenshot;
-      hasValue = typeof val === "string" && val.trim().length > 0 && (val.startsWith("http") || val.startsWith("data:") || val.startsWith("/"));
+      hasValue = isStoredMediaValue(profile.instagram_screenshot_url || profile.social_link || profile.instagram_screenshot);
     } else if (field.key === "emergency_contact_name") {
       const val = profile.emergency_contact_name || profile.emergency_name;
       hasValue = typeof val === "string" && val.trim().length >= 2;
